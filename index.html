@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* If you own a Futura Book web font file, upload it next to index.html and uncomment:
+  @font-face {
+    font-family: "Futura Book";
+    src: url("fonts/FuturaBook.woff2") format("woff2");
+    font-weight: 400; font-display: swap;
+  }
+  */
+  :root {
+    --bg: #1a0f0a;          /* strong Turkish coffee */
+    --bg-glow: #3a2216;     /* cup rim light */
+    --crema: #d9b88a;
+    --copper: #b8733f;
+    --porcelain: #f3ead9;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    color: var(--porcelain);
+    font-family: "Futura Book", "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
+    font-weight: 400;
+    -webkit-tap-highlight-color: transparent;
+    /* black velvet: soft pooled light in the middle, deep black at the edges */
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 42%, rgba(70,62,84,.38), transparent 70%),
+      linear-gradient(115deg, transparent 35%, rgba(255,255,255,.035) 48%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, #100e14 0%, #070608 55%, #020203 100%);
+  }
+  /* fine velvet pile: tiny speckle that catches the light */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .75  0 0 0 0 .7  0 0 0 0 .85  0 0 0 .9 -.15'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .16;
+    mix-blend-mode: screen;
+  }
+
+  /* ---------- stage ---------- */
+  #stage {
+    position: fixed; left: 50%; top: 50%;
+    width: var(--S); height: var(--S);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+  .ring { position: absolute; inset: 0; }
+
+  .card {
+    position: absolute; left: 50%; top: 50%;
+    width: var(--w); height: var(--h);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    perspective: calc(var(--w) * 16);
+    transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .7s ease;
+  }
+  .inner {
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.3,.7,.2,1);
+  }
+  .inner.flip { transform: rotateY(180deg); }
+
+  .side {
+    position: absolute; inset: 0;
+    border-radius: calc(var(--w) * .06);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    /* contact shadow + soft ambient shadow + thin paper edge */
+    box-shadow:
+      0 calc(var(--w) * .02) calc(var(--w) * .03) rgba(0,0,0,.9),
+      0 calc(var(--w) * .08) calc(var(--w) * .16) rgba(0,0,0,.6),
+      0 0 calc(var(--w) * .3) rgba(0,0,0,.45),
+      inset 0 0 0 calc(var(--w) * .006) rgba(255,255,255,.14),
+      inset 0 0 calc(var(--w) * .05) rgba(0,0,0,.35);
+  }
+  /* glossy card stock: a diagonal sheen and a little paper grain */
+  .side::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(125deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 28%, transparent 45%, transparent 70%, rgba(0,0,0,.18) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+    mix-blend-mode: soft-light;
+    opacity: .85;
+  }
+
+  /* Card back: replace by exporting your own from Figma/Illustrator as images/back.webp */
+  .back {
+    background:
+      url("images/back.webp") center / cover no-repeat,
+      radial-gradient(circle at 50% 50%, transparent 0 18%, rgba(217,184,138,.28) 19% 20%, transparent 21% 34%, rgba(217,184,138,.28) 35% 36%, transparent 37%),
+      linear-gradient(160deg, #4a2a18, #24130b);
+    border: calc(var(--w) * .03) solid #c9a26a;
+  }
+
+  .face {
+    transform: rotateY(180deg);
+    background: #fff;
+    color: #2a1810;
+    display: grid; place-items: center; text-align: center;
+  }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* shown only if the image file is missing */
+  .fallback { padding: 10%; }
+  .fallback .icon { font-size: calc(var(--w) * .35); line-height: 1; }
+  .fallback .t { font-size: calc(var(--w) * .11); font-weight: 400; margin-top: 8%; }
+
+  /* ---------- pointer shown during the spin ---------- */
+  #pointer {
+    position: fixed; left: 50%;
+    width: 0; height: 0; margin-left: -9px;
+    border-left: 9px solid transparent; border-right: 9px solid transparent;
+    border-top: 14px solid var(--crema);
+    opacity: 0; transition: opacity .6s ease; z-index: 1;
+  }
+  #pointer.on { opacity: 1; }
+
+  /* ---------- result text ---------- */
+  #info {
+    position: fixed; left: 0; right: 0; top: 0;   /* top is set in JS, just under the card */
+    padding: 0 24px;
+    text-align: center;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .9s ease, transform .9s ease;
+    pointer-events: none; z-index: 2;
+  }
+  #info.on { opacity: 1; transform: none; pointer-events: auto; }
+  #name { margin: 0 0 4px; font-size: clamp(26px, 6.4vw, 36px); font-weight: 400; letter-spacing: .04em; color: var(--crema); }
+  #meaning { margin: 0 auto 10px; max-width: 34ch; font-size: clamp(16px, 4vw, 19px); line-height: 1.55; letter-spacing: .01em; }
+  #again {
+    font: inherit; font-size: 16px; letter-spacing: .06em; color: var(--porcelain);
+    background: none; border: 1px solid var(--copper); border-radius: 999px;
+    padding: 8px 22px; cursor: pointer;
+  }
+  #again:focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .inner, #info { transition-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="pointer"></div>
+<div id="info">
+  <h1 id="name"></h1>
+  <p id="meaning"></p>
+  <button id="again" type="button">Draw again</button>
+</div>
+
+<script>
+/* ============ YOUR READINGS ============
+   file    = image exported from Figma, placed in the images/ folder
+   name    = title shown under the card (delete name/meaning if baked into the image)
+   meaning = reading text
+   icon    = emoji used only as a placeholder until your image files exist
+*/
+const readings = [
+  { file: "01-bird.webp",     icon: "🐦", name: "The Bird",     meaning: "Good news is on its way to you." },
+  { file: "02-ring.webp",     icon: "💍", name: "The Ring",     meaning: "A commitment or partnership is near." },
+  { file: "03-road.webp",     icon: "🛤️", name: "The Road",     meaning: "A journey or a change of direction." },
+  { file: "04-heart.webp",    icon: "❤️", name: "The Heart",    meaning: "Love is close, or already growing." },
+  { file: "05-mountain.webp", icon: "⛰️", name: "The Mountain", meaning: "A challenge ahead. Steady steps will carry you over it." },
+  { file: "06-key.webp",      icon: "🗝️", name: "The Key",      meaning: "A door is about to open." },
+  { file: "07-fish.webp",     icon: "🐟", name: "The Fish",     meaning: "Luck and abundance are swimming your way." },
+  { file: "08-eye.webp",      icon: "🧿", name: "The Eye",      meaning: "Be watchful. Someone's intentions need a second look." },
+  { file: "09-star.webp",     icon: "⭐", name: "The Star",     meaning: "A wish is nearer than you think." },
+  { file: "10-tree.webp",     icon: "🌳", name: "The Tree",     meaning: "Roots, family, and slow, solid growth." },
+  { file: "11-boat.webp",     icon: "⛵", name: "The Boat",     meaning: "Calm water after a restless time." },
+  { file: "12-letter.webp",   icon: "✉️", name: "The Letter",   meaning: "A message you have been waiting for." },
+  { file: "13-house.webp",    icon: "🏠", name: "The House",    meaning: "Stability and a warm welcome at home." },
+  { file: "14-flower.webp",   icon: "🌸", name: "The Flower",   meaning: "Something you planted is about to bloom." },
+  { file: "15-anchor.webp",   icon: "⚓", name: "The Anchor",   meaning: "Hold steady. What you build now will last." },
+  { file: "16-butterfly.webp",icon: "🦋", name: "The Butterfly",meaning: "A change that turns out to be a gift." },
+  { file: "17-sun.webp",      icon: "☀️", name: "The Sun",      meaning: "Clear days and open hearts ahead." },
+  { file: "18-snake.webp",    icon: "🐍", name: "The Snake",    meaning: "Someone is not as friendly as they seem." },
+  { file: "19-crown.webp",    icon: "👑", name: "The Crown",    meaning: "Recognition and success are coming." },
+  { file: "20-hand.webp",     icon: "🤝", name: "The Hand",     meaning: "Help or a new friendship is offered." }
+];
+
+/* ============ TIMING (ms) ============ */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T = reduce
+  ? { deck: 0,   fan: 0,    spin: 0,    settle: 0   }
+  : { deck: 700, fan: 1400, spin: 5200, settle: 600 };
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage"), pointer = $("#pointer"), info = $("#info");
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function pickIndex() {
+  let last = -1;
+  try { last = parseInt(localStorage.getItem("lastReading")); } catch (e) {}
+  let i;
+  do { i = Math.floor(Math.random() * readings.length); }
+  while (readings.length > 1 && i === last);
+  try { localStorage.setItem("lastReading", i); } catch (e) {}
+  return i;
+}
+
+function init() {
+  timers.forEach(clearTimeout); timers = [];
+  stage.innerHTML = "";
+  info.classList.remove("on");
+  pointer.classList.remove("on");
+
+  const N = readings.length, step = 360 / N;
+  const S = Math.min(innerWidth, innerHeight) * 0.98;
+  // Size the cards so neighbours never touch. Cards point outward, so they are
+  // closest at their inner edge: width must fit inside the chord at the inner radius.
+  const chosen = pickIndex();
+  const ASPECT = 9 / 6;                       // 6 x 9 cm cards: height / width = 1.5
+  const GAP = 0.92;                           // 0.92 = about 8% breathing room between cards
+  const rOut = S / 2 - 24;                    // outer edge of the ring (room left for the pointer)
+  const k = 2 * Math.sin(Math.PI / N) * GAP;
+  const w = k * rOut / (1 + k * ASPECT);
+  const h = w * ASPECT;
+  const R = rOut - h / 2;                     // radius to each card's center
+  stage.style.setProperty("--S", S + "px");
+  // Cards are laid out at their FINAL (revealed) size and scaled DOWN for the ring,
+  // so the revealed card stays sharp instead of a tiny bitmap blown up.
+  const r0 = readings[chosen];
+  $("#name").textContent = r0.name || "";
+  $("#meaning").textContent = r0.meaning || "";
+  $("#name").style.display = r0.name ? "" : "none";
+  $("#meaning").style.display = r0.meaning ? "" : "none";
+  const GAP_TEXT = 28;                          // space between card and text
+  const infoH = info.offsetHeight;
+  const bigH = Math.min(innerHeight - infoH - GAP_TEXT - 40, innerHeight * 0.62, innerWidth * 0.88 * ASPECT, 560);
+  const bigW = bigH / ASPECT;
+  const s0 = w / bigW;                          // scale used while on the ring
+  const groupH = bigH + GAP_TEXT + infoH;
+  const groupTop = Math.max(16, (innerHeight - groupH) / 2);
+  const up = innerHeight / 2 - (groupTop + bigH / 2);       // negative = card moves down
+  info.style.top = (groupTop + bigH + GAP_TEXT) + "px";
+  stage.style.setProperty("--w", bigW + "px");
+  stage.style.setProperty("--h", bigH + "px");
+  pointer.style.top = (innerHeight / 2 - rOut - 20) + "px";
+
+  const ring = document.createElement("div");
+  ring.className = "ring";
+  stage.appendChild(ring);
+
+  const cards = readings.map((r, i) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    const deckTf = `rotate(${(i % 5 - 2) * 1.2}deg) translate(${i * 0.3}px, ${-i * 0.3}px) scale(${s0})`;
+    el.style.transform = deckTf;
+    el.style.zIndex = i;
+    el.innerHTML = `
+      <div class="inner">
+        <div class="side back"></div>
+        <div class="side face"></div>
+      </div>`;
+    const face = el.querySelector(".face");
+    const img = new Image();
+    img.alt = r.name;
+    img.onload = () => face.appendChild(img);
+    img.onerror = () => {
+      face.innerHTML = `<div class="fallback"><div class="icon">${r.icon || "☕"}</div><div class="t">${r.name}</div></div>`;
+    };
+    // Only the drawn card's face is ever shown, so only that image is downloaded.
+    if (i === chosen) img.src = "images/" + r.file;
+    ring.appendChild(el);
+    return el;
+  });
+
+  // 1. fan the deck out into a circle
+  later(() => {
+    cards.forEach((el, i) => {
+      el.style.transitionDelay = (i * 25) + "ms";
+      el.style.transform = `rotate(${i * step}deg) translateY(${-R}px) scale(${s0})`;
+    });
+  }, T.deck);
+
+  // 2. spin the whole ring and stop with the chosen card at the top
+  const spinStart = T.deck + T.fan;
+  later(() => {
+    cards.forEach(el => el.style.transitionDelay = "0ms");
+    pointer.classList.add("on");
+    const total = 360 * 5 - chosen * step;      // ends with the chosen card at 12 o'clock
+    ring.style.transition = `transform ${T.spin}ms cubic-bezier(.12,.6,.08,1)`;
+    ring.style.transform = `rotate(${total}deg)`;
+  }, spinStart);
+
+  // 3. reveal: others fade out, chosen card glides to the middle and flips
+  later(() => {
+    pointer.classList.remove("on");
+    const a = chosen * step;                    // cancels the ring's final rotation
+    cards.forEach((el, i) => {
+      if (i === chosen) return;
+      el.style.opacity = 0;
+    });
+    const c = cards[chosen];
+    c.style.zIndex = 100;
+    c.style.transform = `rotate(${a}deg) translateY(${-up}px) scale(1)`;
+    later(() => c.querySelector(".inner").classList.add("flip"), reduce ? 0 : 900);
+
+    later(() => info.classList.add("on"), reduce ? 0 : 1700);
+  }, spinStart + T.spin + T.settle);
+}
+
+$("#again").addEventListener("click", init);
+init();
+</script>
+</body>
+</html>
