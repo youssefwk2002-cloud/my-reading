@@ -157,31 +157,31 @@
 <script>
 /* ============ YOUR READINGS ============
    file    = image exported from Figma, placed in the images/ folder
-   name    = title shown under the card (delete name/meaning if baked into the image)
+   alt     = card name (only used as a placeholder or for screen readers)
    meaning = reading text
    icon    = emoji used only as a placeholder until your image files exist
 */
 const readings = [
-  { file: "01-bird.webp",     icon: "🐦", name: "The Bird",     meaning: "Good news is on its way to you." },
-  { file: "02-ring.webp",     icon: "💍", name: "The Ring",     meaning: "A commitment or partnership is near." },
-  { file: "03-road.webp",     icon: "🛤️", name: "The Road",     meaning: "A journey or a change of direction." },
-  { file: "04-heart.webp",    icon: "❤️", name: "The Heart",    meaning: "Love is close, or already growing." },
-  { file: "05-mountain.webp", icon: "⛰️", name: "The Mountain", meaning: "A challenge ahead. Steady steps will carry you over it." },
-  { file: "06-key.webp",      icon: "🗝️", name: "The Key",      meaning: "A door is about to open." },
-  { file: "07-fish.webp",     icon: "🐟", name: "The Fish",     meaning: "Luck and abundance are swimming your way." },
-  { file: "08-eye.webp",      icon: "🧿", name: "The Eye",      meaning: "Be watchful. Someone's intentions need a second look." },
-  { file: "09-star.webp",     icon: "⭐", name: "The Star",     meaning: "A wish is nearer than you think." },
-  { file: "10-tree.webp",     icon: "🌳", name: "The Tree",     meaning: "Roots, family, and slow, solid growth." },
-  { file: "11-boat.webp",     icon: "⛵", name: "The Boat",     meaning: "Calm water after a restless time." },
-  { file: "12-letter.webp",   icon: "✉️", name: "The Letter",   meaning: "A message you have been waiting for." },
-  { file: "13-house.webp",    icon: "🏠", name: "The House",    meaning: "Stability and a warm welcome at home." },
-  { file: "14-flower.webp",   icon: "🌸", name: "The Flower",   meaning: "Something you planted is about to bloom." },
-  { file: "15-anchor.webp",   icon: "⚓", name: "The Anchor",   meaning: "Hold steady. What you build now will last." },
-  { file: "16-butterfly.webp",icon: "🦋", name: "The Butterfly",meaning: "A change that turns out to be a gift." },
-  { file: "17-sun.webp",      icon: "☀️", name: "The Sun",      meaning: "Clear days and open hearts ahead." },
-  { file: "18-snake.webp",    icon: "🐍", name: "The Snake",    meaning: "Someone is not as friendly as they seem." },
-  { file: "19-crown.webp",    icon: "👑", name: "The Crown",    meaning: "Recognition and success are coming." },
-  { file: "20-hand.webp",     icon: "🤝", name: "The Hand",     meaning: "Help or a new friendship is offered." }
+  { file: "01-bird.webp", alt: "The Bird" },
+  { file: "02-snake.webp", alt: "The Snake" },
+  { file: "03-anchor.webp", alt: "The Anchor" },
+  { file: "04-angel.webp", alt: "The Angel" },
+  { file: "05-eye.webp", alt: "The Eye" },
+  { file: "06-star.webp", alt: "The Star" },
+  { file: "07-moon.webp", alt: "The Moon" },
+  { file: "08-sun.webp", alt: "The Sun" },
+  { file: "09-flower.webp", alt: "The Flower" },
+  { file: "10-road.webp", alt: "The Road" },
+  { file: "11-crown.webp", alt: "The Crown" },
+  { file: "12-ladder.webp", alt: "The Ladder" },
+  { file: "13-boat.webp", alt: "The Boat" },
+  { file: "14-mountain.webp", alt: "The Mountain" },
+  { file: "15-tree.webp", alt: "The Tree" },
+  { file: "16-butterfly.webp", alt: "The Butterfly" },
+  { file: "17-ring.webp", alt: "The Ring" },
+  { file: "18-fish.webp", alt: "The Fish" },
+  { file: "19-key.webp", alt: "The Key" },
+  { file: "20-cat.webp", alt: "The Cat" }
 ];
 
 /* ============ TIMING (ms) ============ */
@@ -261,10 +261,10 @@ function init() {
       </div>`;
     const face = el.querySelector(".face");
     const img = new Image();
-    img.alt = r.name;
+    img.alt = r.alt || r.name || "";
     img.onload = () => face.appendChild(img);
     img.onerror = () => {
-      face.innerHTML = `<div class="fallback"><div class="icon">${r.icon || "☕"}</div><div class="t">${r.name}</div></div>`;
+      face.innerHTML = `<div class="fallback"><div class="icon">${r.icon || "☕"}</div><div class="t">${r.alt || r.name || ""}</div></div>`;
     };
     // Only the drawn card's face is ever shown, so only that image is downloaded.
     if (i === chosen) img.src = "images/" + r.file;
